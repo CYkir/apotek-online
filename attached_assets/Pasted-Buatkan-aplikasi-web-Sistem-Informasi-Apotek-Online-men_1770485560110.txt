@@ -1,0 +1,136 @@
+Buatkan aplikasi web Sistem Informasi Apotek Online
+menggunakan PHP berbasis Object Oriented Programming (OOP)
+dan database MySQL.
+
+Gunakan struktur database yang SUDAH ADA
+(dilarang mengubah nama tabel dan field).
+
+==============================
+DATABASE (WAJIB SESUAI)
+==============================
+
+Database: apotek_online
+
+Tabel:
+- user (id_user, username, password, nama_user, role)
+- kategori (id_kategori, nama_kategori, keterangan)
+- supplier (id_supplier, nama_supplier, alamat, no_telp, email)
+- obat (id_obat, barcode, nama_obat, id_kategori, id_supplier,
+        harga_beli, harga_jual, stok, tanggal_expired)
+- stok_masuk (id_stok_masuk, id_obat, id_supplier, jumlah, tanggal_masuk)
+- transaksi (id_transaksi, tanggal_transaksi, id_user, total_harga, metode_pembayaran)
+- detail_transaksi (id_detail, id_transaksi, id_obat, jumlah, harga_satuan, subtotal)
+
+Gunakan relasi foreign key sesuai database tersebut.
+
+==============================
+ROLE PENGGUNA
+==============================
+
+1. Admin
+2. Kasir
+
+Gunakan session untuk autentikasi dan pembatasan akses halaman.
+
+==============================
+HALAMAN & FITUR (BAB V)
+==============================
+
+1. Form Login
+   - Username
+   - Password
+   - Validasi ke tabel user
+   - Redirect:
+     - Admin → Dashboard Admin
+     - Kasir → Transaksi Penjualan
+
+2. Dashboard Admin
+   - Layout sidebar + content
+   - Ringkasan:
+     - Total obat
+     - Total transaksi
+     - Total supplier
+   - Menu master data & laporan
+
+3. Form Data Obat (CRUD)
+   Input sesuai tabel obat:
+   - Barcode
+   - Nama Obat
+   - Kategori (dropdown dari tabel kategori)
+   - Supplier (dropdown dari tabel supplier)
+   - Harga Beli
+   - Harga Jual
+   - Stok
+   - Tanggal Expired
+
+   Tombol:
+   - Simpan
+   - Edit
+   - Hapus
+
+4. Form Stok Masuk
+   Input sesuai tabel stok_masuk:
+   - Obat (dropdown dari tabel obat)
+   - Supplier (dropdown dari tabel supplier)
+   - Jumlah stok masuk
+
+   Saat data disimpan:
+   - Insert ke tabel stok_masuk
+   - Update stok di tabel obat (stok + jumlah)
+
+5. Form Transaksi Penjualan (Kasir)
+   Fitur:
+   - Pencarian obat (barcode / nama_obat)
+   - Keranjang transaksi (tabel)
+   - Kolom: nama obat, harga_jual, jumlah, subtotal
+   - Total harga otomatis
+   - Metode pembayaran (cash / transfer)
+
+   Proses transaksi:
+   - Insert ke tabel transaksi
+   - Insert detail ke tabel detail_transaksi
+   - Stok obat otomatis berkurang
+   - Validasi stok tidak boleh minus
+
+6. Tampilan Struk Transaksi
+   Menampilkan:
+   - Nama apotek
+   - Tanggal transaksi
+   - Nama kasir (dari tabel user)
+   - Daftar obat
+   - Total pembayaran
+   - Metode pembayaran
+   - Tombol cetak struk
+
+7. Laporan Penjualan (Admin)
+   - Laporan harian, mingguan, bulanan
+   - Ambil data dari tabel transaksi & detail_transaksi
+
+==============================
+SPESIFIKASI TEKNIS
+==============================
+
+- Bahasa: PHP OOP
+- Database: MySQL
+- Gunakan class terpisah:
+  - Database / Koneksi
+  - User
+  - Obat
+  - Transaksi
+- Gunakan prepared statement
+- Struktur folder rapi dan mudah dijelaskan
+- Tampilan sederhana, rapi, dan konsisten
+- Cocok untuk dokumentasi akademik
+
+==============================
+CATATAN PENTING
+==============================
+
+Aplikasi ini digunakan untuk laporan
+mata kuliah Pemrograman Berbasis Objek.
+
+Pastikan:
+- Setiap input form tersimpan ke database
+- Relasi tabel berjalan dengan benar
+- Kode mudah dipahami untuk presentasi
+- Aplikasi dapat langsung dijalankan di Replit
