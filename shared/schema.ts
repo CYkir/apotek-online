@@ -1,4 +1,12 @@
-import { pgTable, text, serial, integer, date, timestamp, decimal, mysqlEnum } from "drizzle-orm/pg-core";
+// import { pgTable, text, serial, integer, date, timestamp, decimal, mysqlEnum } from "drizzle-orm/pg-core";
+import {
+  mysqlTable,
+  int,
+  varchar,
+  date,
+  timestamp,
+} from "drizzle-orm/mysql-core";
+
 import { createInsertSchema } from "drizzle-zod";
 import { z } from "zod";
 import { relations } from "drizzle-orm";
@@ -8,70 +16,85 @@ import { relations } from "drizzle-orm";
 // ==============================
 
 // Tabel: user
-export const user = pgTable("user", {
-  id_user: serial("id_user").primaryKey(),
-  username: text("username").notNull().unique(),
-  password: text("password").notNull(),
-  nama_user: text("nama_user").notNull(),
-  role: text("role", { enum: ["admin", "kasir"] }).notNull(), // admin, kasir
+export const user = mysqlTable("user", {
+  id_user: int("id_user").primaryKey().autoincrement(),
+  username: varchar("username", { length: 50 }).notNull().unique(),
+  password: varchar("password", { length: 255 }).notNull(),
+  nama_user: varchar("nama_user", { length: 100 }).notNull(),
+  role: varchar("role", { length: 20 }).notNull(),
 });
+
 
 // Tabel: kategori
-export const kategori = pgTable("kategori", {
-  id_kategori: serial("id_kategori").primaryKey(),
-  nama_kategori: text("nama_kategori").notNull(),
-  keterangan: text("keterangan"),
+export const kategori = mysqlTable("kategori", {
+  id_kategori: int("id_kategori").primaryKey().autoincrement(),
+  nama_kategori: varchar("nama_kategori", { length: 100 }).notNull(),
+  keterangan: varchar("keterangan", { length: 255 }),
 });
+
 
 // Tabel: supplier
-export const supplier = pgTable("supplier", {
-  id_supplier: serial("id_supplier").primaryKey(),
-  nama_supplier: text("nama_supplier").notNull(),
-  alamat: text("alamat"),
-  no_telp: text("no_telp"),
-  email: text("email"),
+export const supplier = mysqlTable("supplier", {
+  id_supplier: int("id_supplier").primaryKey().autoincrement(),
+  nama_supplier: varchar("nama_supplier", { length: 100 }).notNull(),
+  alamat: varchar("alamat", { length: 255 }),
+  no_telp: varchar("no_telp", { length: 20 }),
+  email: varchar("email", { length: 100 }),
 });
 
+
 // Tabel: obat
-export const obat = pgTable("obat", {
-  id_obat: serial("id_obat").primaryKey(),
-  barcode: text("barcode").notNull().unique(),
-  nama_obat: text("nama_obat").notNull(),
-  id_kategori: integer("id_kategori").references(() => kategori.id_kategori),
-  id_supplier: integer("id_supplier").references(() => supplier.id_supplier),
-  harga_beli: integer("harga_beli").notNull(),
-  harga_jual: integer("harga_jual").notNull(),
-  stok: integer("stok").notNull().default(0),
+export const obat = mysqlTable("obat", {
+  id_obat: int("id_obat").primaryKey().autoincrement(),
+  barcode: varchar("barcode", { length: 50 }).notNull().unique(),
+  nama_obat: varchar("nama_obat", { length: 150 }).notNull(),
+  id_kategori: int("id_kategori").references(() => kategori.id_kategori),
+  id_supplier: int("id_supplier").references(() => supplier.id_supplier),
+  harga_beli: int("harga_beli").notNull(),
+  harga_jual: int("harga_jual").notNull(),
+  stok: int("stok").notNull().default(0),
   tanggal_expired: date("tanggal_expired").notNull(),
 });
 
+
 // Tabel: stok_masuk
-export const stok_masuk = pgTable("stok_masuk", {
-  id_stok_masuk: serial("id_stok_masuk").primaryKey(),
-  id_obat: integer("id_obat").references(() => obat.id_obat).notNull(),
-  id_supplier: integer("id_supplier").references(() => supplier.id_supplier),
-  jumlah: integer("jumlah").notNull(),
-  tanggal_masuk: date("tanggal_masuk").defaultNow().notNull(),
+export const stok_masuk = mysqlTable("stok_masuk", {
+  id_stok_masuk: int("id_stok_masuk").primaryKey().autoincrement(),
+  id_obat: int("id_obat")
+    .notNull()
+    .references(() => obat.id_obat),
+  id_supplier: int("id_supplier").references(() => supplier.id_supplier),
+  jumlah: int("jumlah").notNull(),
+  tanggal_masuk: date("tanggal_masuk").notNull(),
 });
+
 
 // Tabel: transaksi
-export const transaksi = pgTable("transaksi", {
-  id_transaksi: serial("id_transaksi").primaryKey(),
+export const transaksi = mysqlTable("transaksi", {
+  id_transaksi: int("id_transaksi").primaryKey().autoincrement(),
   tanggal_transaksi: timestamp("tanggal_transaksi").defaultNow().notNull(),
-  id_user: integer("id_user").references(() => user.id_user).notNull(),
-  total_harga: integer("total_harga").notNull(),
-  metode_pembayaran: text("metode_pembayaran", { enum: ["cash", "transfer"] }).notNull(),
+  id_user: int("id_user")
+    .notNull()
+    .references(() => user.id_user),
+  total_harga: int("total_harga").notNull(),
+  metode_pembayaran: varchar("metode_pembayaran", { length: 20 }).notNull(), // cash | transfer
 });
 
+
 // Tabel: detail_transaksi
-export const detail_transaksi = pgTable("detail_transaksi", {
-  id_detail: serial("id_detail").primaryKey(),
-  id_transaksi: integer("id_transaksi").references(() => transaksi.id_transaksi).notNull(),
-  id_obat: integer("id_obat").references(() => obat.id_obat).notNull(),
-  jumlah: integer("jumlah").notNull(),
-  harga_satuan: integer("harga_satuan").notNull(),
-  subtotal: integer("subtotal").notNull(),
+export const detail_transaksi = mysqlTable("detail_transaksi", {
+  id_detail: int("id_detail").primaryKey().autoincrement(),
+  id_transaksi: int("id_transaksi")
+    .notNull()
+    .references(() => transaksi.id_transaksi),
+  id_obat: int("id_obat")
+    .notNull()
+    .references(() => obat.id_obat),
+  jumlah: int("jumlah").notNull(),
+  harga_satuan: int("harga_satuan").notNull(),
+  subtotal: int("subtotal").notNull(),
 });
+
 
 // ==============================
 // RELATIONS
@@ -125,8 +148,12 @@ export const detailTransaksiRelations = relations(detail_transaksi, ({ one }) =>
 export const insertUserSchema = createInsertSchema(user);
 export const insertKategoriSchema = createInsertSchema(kategori);
 export const insertSupplierSchema = createInsertSchema(supplier);
-export const insertObatSchema = createInsertSchema(obat);
-export const insertStokMasukSchema = createInsertSchema(stok_masuk);
+export const insertObatSchema = createInsertSchema(obat, {
+  tanggal_expired: z.coerce.date(),
+});
+export const insertStokMasukSchema = createInsertSchema(stok_masuk, {
+  tanggal_masuk: z.coerce.date(),
+});
 export const insertTransaksiSchema = createInsertSchema(transaksi);
 export const insertDetailTransaksiSchema = createInsertSchema(detail_transaksi);
 
